@@ -1,0 +1,36 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+#map {
+    width: 100%;        /* Ширина карты на всю ширину экрана */
+    height: 100%;       /* Высота карты на всю высоту экрана */
+}
+
+.ol-popup {
+    position: absolute;  /* Изменено на absolute, чтобы всплывающее окно могло позиционироваться относительно своего родителя */
+    background: white;
+    border: 1px solid #ccc;
+    padding: 8px;       /* Немного увеличен отступ */
+    min-width: 160px;   /* Минимальная ширина всплывающего окна */
+    border-radius: 4px; /* Закругленные углы */
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); /* Тень */
+    z-index: 10;        /* Устанавливаем z-index, чтобы окно отображалось над картой */
+}
+
+.ol-popup-closer {
+    position: absolute;
+    top: 4px;           /* Немного увеличен отступ от верхнего края */
+    right: 6px;         /* Отступ от правого края */
+    text-decoration: none; /* Убрать подчеркивание из ссылки */
+    font-weight: bold;   /* Жирный шрифт */
+    color: #666;         /* Цвет текста */
+    cursor: pointer;     /* Указатель при наведении на элемент */
+    font-size: 16px;     /* Размер шрифта */
+}
+
+.ol-popup-closer:hover {
+    color: #ff5722;     /* Цвет при наведении */
+}

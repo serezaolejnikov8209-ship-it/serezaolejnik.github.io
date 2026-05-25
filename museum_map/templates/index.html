@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Маркер + Popup — OpenLayers</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/ol@latest/dist/ol.js" defer></script>
+    <style>
+        html, body, #map {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        .ol-popup {
+            position: relative;
+            background: white;
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            min-width: 160px;
+            border-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        }
+        .ol-popup-closer {
+            position: absolute;
+            top: 2px;
+            right: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script>
+        window.onload = () => {
+            // список точек (lon, lat)
+            const points = [
+                {
+                    name: 'Ломаковский музей старинных автомобилей и мотоциклов',
+                    info: `
+                        <b>Адрес:</b> ул. Краснодарская, вл58<br>
+                        <b>Часы работы:</b> Пн-вс: 10:00—20:00<br>
+                        <b>Стоимость:</b> 500 руб.<br>
+                        <b>Сайт:</b> <a href="http://www.museum-auto.ru" target="_blank" rel="noopener noreferrer">museum-auto.ru</a>
+                    `,
+                    lon: 37.771840, lat: 55.674692
+                },
+                {
+                    name: 'Музей деревянной игрушки',
+                    info: `
+                        <b>Адрес:</b> ул. Краснодарская, дом 39<br>
+                        <b>Часы работы:</b> Пн-вс: 17:00-19:00<br>
+                        <b>Стоимость:</b> 700 руб.<br>
+                        <b>Сайт:</b> <a href="https://мди.москва/" target
+                        <b>Сайт:</b> <a href="https://мди.москва/" target="_blank">мди.москва</a>
+                    `,
+                    lon: 37.749544, lat: 55.674357
+                },
+                {
+                    name: 'Музей японских автомобилей Buckets Empire',
+                    info: `
+                        <b>Адрес:</b> ул. Ташкентская, 28, строение 1, 2 подъезд, 2 этаж<br>
+                        <b>Часы работы:</b> Вт-вс: 11:00-21:00<br>
+                        <b>Стоимость:</b> обычный билет — 1000 руб., школьный и студенческий — 800 руб.<br>
+                        <b>Сайт:</b> <a href="https://vk.com/buckets_empire" target="_blank">Buckets Empire</a>
+                    `,
+                    lon: 37.805230, lat: 55.698822
+                },
+                {
+                    name: 'Музей Машинок Furidashi Shop',
+                    info: `
+                        <b>Адрес:</b> ул. Ташкентская, 28, строение 1, 2 подъезд, 2 этаж, офис 220а<br>
+                        <b>Часы работы:</b> Вт-вс: 11:00-21:00<br>
+                        <b>Стоимость:</b> для взрослых — 500 руб., для детей — 300 руб.<br>
+                        <b>Сайт:</b> <a href="https://muzej-mashinok-furidashi-shop.clients.site/" target="_blank">Furidashi Shop</a>
+                    `,
+                    lon: 37.805231, lat: 55.698821
+                },
+                {
+                    name: 'Музей кочевой культуры',
+                    info: `
+                        <b>Адрес:</b> ул. Авиамоторная, 30А, корпус 1<br>
+                        <b>Часы работы:</b> Пн-вс: 10:00-19:00<br>
+                        <b>Стоимость:</b> взрослый билет — 500 руб., школьники, студенты, пенсионеры — 300 руб.<br>
+                        <b>Сайт:</b> <a href="https://nomadic.ru/" target="_blank">nomadic.ru</a>
+                    `,
+                    lon: 37.718291, lat: 55.744389
+                },
+                {
+                    name: 'Музей К. Г. Паустовского',
+                    info: `
+                        <b>Адрес:</b> ул. Кузьминская, дом 8<br>
+                        <b>Часы работы:</b> Ср-вс: 11:00-18:00<br>
+                        <b>Стоимость:</b> взрослые — 250 руб., льготные категории — 150 руб.<br>
+                        <b>Сайт:</b> <a href="https://www.mirpaustowskogo.ru/" target="_blank">mirpaustowskogo.ru</a>
+                    `,
+                    lon: 37.788737, lat: 55.693911
+                },
+                {
+                    name: 'Музей истории Лефортово',
+                    info: `
+                        <b>Адрес:</b> ул. Крюковская, 23, этаж 1<br>
+                        <b>Часы работы:</b> Ср-вс: 11:00-18:00<br>
+                        <b>Стоимость:</b> взрослые — 350 руб., студенты и пенсионеры — 200 руб., школьники — 150 руб.<br>
+                        <b>Сайт:</b> <a href="https://mosmuseum.ru/" target="_blank">mosmuseum.ru</a>
+                    `,
+                    lon: 37.711024, lat: 55.769474
+                },
+                {
+                    name: 'Центральный музей радиолюбительства им. Э. Т. Кренкеля',
+                    info: `
+                        <b>Адрес:</b> Рязанский проспект, дом 8, строение 2<br>
+                        <b>Часы работы:</b> Ср-вс: 11:00-17:00<br>
+                        <b>Стоимость:</b> взрослые — 200 руб., студенты, школьники, пенсионеры — 100 руб.<br>
+                    `,
+                    lon: 37.755437, lat: 55.726619
+                },
+                {
+                    name: 'Музей «Автомобили мира»',
+                    info: `
+                    <b>Адрес:</b> ул. Самокатная, дом 4, строение 34<br>
+                    <b>Часы работы:</b> Вт-вс: 10:00-21:00<br>
+                    <b>Стоимость:</b> 1650 руб.<br>
+                    <b>Сайт:</b> <a href="https://automuseum.ru/" target="_blank">automuseum.ru</a>
+                `,
+                lon: 37.674643, lat: 55.754905
+            }
+        ];
+
+        // создание карты
+        const map = new ol.Map({
+            target: 'map',
+            layers: [new ol.layer.Tile({ source: new ol.source.OSM() })],
+            view: new ol.View({
+                center: ol.proj.fromLonLat([37.72, 55.68]),
+                zoom: 12
+            })
+        });
+
+        // источник и слой маркеров
+        const markerSource = new ol.source.Vector();
+        const markerLayer = new ol.layer.Vector({
+            source: markerSource,
+            style: new ol.style.Style({
+                image: new ol.style.Circle({
+                    radius: 8,
+                    fill: new ol.style.Fill({ color: '#ff5722' }),
+                    stroke: new ol.style.Stroke({ color: '#fff', width: 2 })
+                })
+            })
+        });
+        map.addLayer(markerLayer);
+
+        // добавляем маркеры на карту
+        points.forEach(p => {
+            const feat = new ol.Feature({
+                geometry: new ol.geom.Point(ol.proj.fromLonLat([p.lon, p.lat])),
+                name: p.name,
+                info: p.info
+            });
+            feat.set('isMarker', true);
+            markerSource.addFeature(feat);
+        });
+
+        // создание всплывающего окна (popup)
+        const popupEl = document.createElement('div');
+        popupEl.className = 'ol-popup';
+        const closer = document.createElement('a');
+        closer.className = 'ol-popup-closer';
+        closer.href = '#';
+        closer.innerHTML = '&#10005;'; // Код для закрывающего символа
+        popupEl.appendChild(closer);
+        const content = document.createElement('div');
+        popupEl.appendChild(content);
+
+        const overlay = new ol.Overlay({
+            element: popupEl,
+            autoPan: { animation: { duration: 250 } },
+            offset: [0, -12], // Отступ от маркера
+            positioning: 'bottom-center'
+        });
+        map.addOverlay(overlay);
+
+        // функция закрытия всплывающего окна
+        closer.onclick = function(evt) {
+            evt.preventDefault();
+            overlay.setPosition(undefined);
+            closer.blur(); // Удалить фокус
+            return false;
+        };
+
+        // клик по маркеру — показать popup
+        map.on('singleclick', function(evt) {
+            const feature = map.forEachFeatureAtPixel(evt.pixel, f => f);
+            if (feature && feature.get('isMarker')) {
+                const coord = feature.getGeometry().getCoordinates();
+                const title = feature.get('name') || 'Метка';
+                const info = feature.get('info') || '';
+                content.innerHTML = `<b>${title}</b><div>${info}</div>`;
+                overlay.setPosition(coord);
+            } else {
+                overlay.setPosition(undefined);
+            }
+        });
+
+        // указатель при наведении
+        map.on('pointermove', function(evt) {
+            const hit = map.hasFeatureAtPixel(evt.pixel);
+            map.getTargetElement().style.cursor = hit ? 'pointer' : '';
+        });
+    };
+    </script>
+</body>
+</html>
